@@ -3,6 +3,8 @@
 API REST CRUD de gestion d'utilisateurs avec Express et Mongoose.
 Checkpoint réalisé dans le cadre de la formation développeur Full Stack GoMyCode.
 
+> **API de démonstration sans authentification** : toutes les routes sont publiques. Ne pas la déployer avec des données réelles.
+
 ## Fonctionnalités
 
 - Lister, créer, modifier et supprimer des utilisateurs (`name`, `age`, `email`)

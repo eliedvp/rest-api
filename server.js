@@ -13,6 +13,20 @@ app.use(express.json());
 // Importation du modèle User
 const User = require('./models/User');
 
+// Champs modifiables par le client : liste blanche du schéma User.
+// Empêche l'injection d'opérateurs MongoDB ($unset, $rename...) ou de champs non prévus.
+const USER_FIELDS = ['name', 'age', 'email'];
+const pickUserFields = (body) => {
+  const fields = {};
+  if (!body || typeof body !== 'object') return fields;
+  for (const key of USER_FIELDS) {
+    if (Object.prototype.hasOwnProperty.call(body, key) && body[key] !== undefined) {
+      fields[key] = body[key];
+    }
+  }
+  return fields;
+};
+
 // Renvoie un code HTTP adapté à l'erreur, sans exposer les erreurs internes
 const handleError = (res, error) => {
   if (
@@ -43,7 +57,7 @@ app.get('/api/users', async (req, res) => {
 // POST : Ajouter un nouvel utilisateur
 app.post('/api/users', async (req, res) => {
   try {
-    const newUser = new User(req.body ?? {});
+    const newUser = new User(pickUserFields(req.body));
     await newUser.save();
     res.status(201).json(newUser);
   } catch (error) {
@@ -54,7 +68,7 @@ app.post('/api/users', async (req, res) => {
 // PUT : Modifier un utilisateur par ID
 app.put('/api/users/:id', async (req, res) => {
   try {
-    const updatedUser = await User.findByIdAndUpdate(req.params.id, req.body ?? {}, {
+    const updatedUser = await User.findByIdAndUpdate(req.params.id, pickUserFields(req.body), {
       new: true,
       runValidators: true,
     });

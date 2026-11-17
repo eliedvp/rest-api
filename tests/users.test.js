@@ -87,6 +87,17 @@ describe('PUT /api/users/:id', () => {
     expect(User.findByIdAndUpdate).toHaveBeenCalledWith(validId, { age: 26 }, { new: true, runValidators: true });
   });
 
+  it('ignore les opérateurs MongoDB et les champs inconnus', async () => {
+    jest.spyOn(User, 'findByIdAndUpdate').mockResolvedValue({ name: 'Awa', age: 26 });
+
+    const res = await request(app)
+      .put(`/api/users/${validId}`)
+      .send({ age: 26, $unset: { email: '' }, $rename: { name: 'x' }, role: 'admin' });
+
+    expect(res.status).toBe(200);
+    expect(User.findByIdAndUpdate).toHaveBeenCalledWith(validId, { age: 26 }, { new: true, runValidators: true });
+  });
+
   it("renvoie 404 si l'utilisateur n'existe pas", async () => {
     jest.spyOn(User, 'findByIdAndUpdate').mockResolvedValue(null);
 
