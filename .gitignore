@@ -3,7 +3,7 @@ node_modules/
 
 # Variables d'environnement (ne jamais versionner de secrets)
 .env
-config/.env
+.env.*
 !.env.example
 
 # Logs et couverture
